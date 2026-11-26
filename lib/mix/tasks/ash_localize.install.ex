@@ -65,7 +65,7 @@ if Code.ensure_loaded?(Igniter) do
     `config :ash, :custom_types`. The package ships more — register the ones you
     use and leave the rest out:
 
-      :subdivision, :ordinal, :score, :rating
+      :subdivision, :script, :message, :ordinal, :score, :rating
 
       unit categories — :length, :distance, :mass, :speed, :acceleration, :force,
       :volume, :area, :temperature, :energy, :power, :pressure, :angle,

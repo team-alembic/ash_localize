@@ -24,6 +24,8 @@ defmodule AshLocalize.Test.Profile do
     attribute :locale, :locale, public?: true
     attribute :territory, :territory, public?: true
     attribute :currency_code, :currency_code, public?: true
+    attribute :script, :script, public?: true
+    attribute :greeting, :message, public?: true
 
     attribute :raw_locale, :string, public?: true
     attribute :raw_territory, :string, public?: true

@@ -87,6 +87,13 @@ All notable changes to this project are documented here.
   that is not valid, or another data layer, makes the read return an error rather
   than sort by another collation.
 
+- `AshLocalize.Types.Script` (`:script`) — an ISO 15924 script code, validated
+  against CLDR and stored title-cased: `"latn"` becomes `"Latn"`.
+
+- `AshLocalize.Types.Message` (`:message`) — an MF2 message, stored as written
+  and parsed on cast, so a message with a syntax or data-model error fails the
+  action with `"is not a valid MF2 message: %{detail}"`.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,
