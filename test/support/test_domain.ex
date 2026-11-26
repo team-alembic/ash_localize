@@ -8,5 +8,6 @@ defmodule AshLocalize.Test.Domain do
     resource AshLocalize.Test.Profile
     resource AshLocalize.Test.Word
     resource AshLocalize.Test.EtsWord
+    resource AshLocalize.Test.Booking
   end
 end

@@ -94,6 +94,10 @@ All notable changes to this project are documented here.
   and parsed on cast, so a message with a syntax or data-model error fails the
   action with `"is not a valid MF2 message: %{detail}"`.
 
+- `AshLocalize.Types.Duration` — a `Localize.Duration` stored in a PostgreSQL
+  `interval`, so a month stays a month. Defined when `localize_sql` and Postgrex
+  are dependencies; durations that store the same interval are equal.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,
