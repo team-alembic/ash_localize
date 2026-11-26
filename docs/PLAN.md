@@ -10,7 +10,12 @@ Implemented and on `main`:
 - **Formatting calculations** (`5deadfd`). `format_number`, `format_currency`, `format_date`, `format_datetime`, `format_list`.
 - **Composite domain types.** `Unit` (`224b8e1`), `PersonName` (`eb55a58`), `PhoneNumber` and `PostalAddress` (`2b02af1`) — each with its formatting calculation.
 
-Still to come: the optional Postgres and Phoenix integrations, the GraphQL / JSON:API registrations, and translations — sequenced last by choice. See Build phases.
+Implemented on the `feat/postgres` branch:
+
+- **More code types.** `Script` and `Message` — an ISO 15924 script code, and an MF2 message validated on cast. Data-layer-agnostic.
+- **Postgres, first part.** The `collate/2` custom expression for ICU collation, and a `Duration` type storing a `Localize.Duration` in an `interval`. Optional; needs `ash_postgres` + `localize_sql`. See `documentation/postgres.md`.
+
+Still to come: the rest of the Postgres integration, the Phoenix integration, the GraphQL / JSON:API registrations, and translations — sequenced last by choice. See Build phases.
 
 Two designs changed during implementation. **Units** became **per-category types** (`Speed`, `Mass`, `Length`, …) over a shared engine, rather than one generic `Unit` storing `{value, unit}`: the unit is type metadata, the column stores a plain number in the base unit, and the loaded value is a `%Localize.Unit{}` — keeping data-layer aggregates native. And the **package layout** collapsed from three packages to one with optional dependencies. The sections below reflect both.
 
@@ -119,7 +124,8 @@ Provides:
 
 - Native composite-type lowering for `Currency`, `PhoneNumber`, `PersonName` where it unlocks query power. Default JSONB storage for `LocalizedString` and `PostalAddress`. (`Unit` needs none — it is already a plain numeric column.)
 - Migration generator for the composite types.
-- `COLLATE "und-x-icu"`-style fragments for locale-aware sort (`sort: expr(localize_collate(name, "ja"))`).
+- `COLLATE "und-x-icu"`-style fragments for locale-aware sort. **Done** as the `collate/2` custom expression (`AshLocalize.Expressions.Collate`): `Ash.Sort.expr_sort(collate(name, "ja"), :string)`. It resolves a locale to the nearest ICU collation with `Localize.Ecto.Collation`, and returns an error for an invalid locale or another data layer rather than sorting by another collation.
+- An `interval`-backed `Duration` type. **Done** as `AshLocalize.Types.Duration`, on `localize_sql`'s `Localize.Duration.Ecto.Type`.
 - JSONB query helpers for filtering `LocalizedString` attributes by locale.
 - Currency aggregation is deferred to `ash_money` where applicable. Unit aggregation needs no add-on: a unit attribute stores a plain number in a fixed base unit, so `sum`/`avg` work natively on every data layer.
 
@@ -330,9 +336,12 @@ Phased by user-visible value. Translations are deliberately sequenced last.
 2. **Formatting calculations.** `format_number`, `format_currency`, `format_date`, `format_datetime`, `format_list`.
 3. **Composite domain types.** `Unit` (per-category), `PhoneNumber`, `PersonName`, `PostalAddress`, each with its format calculation.
 
+**In progress:**
+
+4. **Postgres optimisations.** Optional; needs `ash_postgres` + `localize_sql`. Done: the `collate/2` collation expression and the `interval` `Duration` type, with a `:postgres`-tagged test repo excluded by default and run in CI. Remaining: composite lowering, JSONB helpers, migration generator. Units stay plain base-unit columns.
+
 **Remaining**, in order:
 
-4. **Postgres optimisations.** Composite lowering, collation fragments, JSONB helpers, migration generator. Optional; needs `ash_postgres` + `localize_sql`.
 5. **Phoenix bridge** (three stages). `LocalePlug`, `<.ash_input>` dispatcher, and multi-locale form handling. Optional; needs `ash_phoenix` + `localize_web` + the `localize_*_inputs` family. See Phoenix and LiveView for the stage breakdown.
 6. **ash_graphql / ash_json_api registrations.** Guarded type registrations for projects using those extensions.
 7. **Translations: `Embedded` store.** `LocalizedString` type + Spark DSL extension + Embedded store + per-field localized calculations + form-friendly write handling. The minimum viable translation story.

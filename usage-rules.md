@@ -106,6 +106,8 @@ not as a bare `:string`:
 | ISO 3166-2 subdivision | `:subdivision` | lower-cased string (`"caon"`) |
 | IANA timezone | `:timezone` | canonical IANA name (`"Australia/Sydney"`) |
 | ISO 4217 currency | `:currency_code` | upper-cased string (`"AUD"`) |
+| ISO 15924 script | `:script` | title-cased string (`"Latn"`) |
+| MF2 message | `:message` | the message as written, parsed on cast |
 
 Each casts and validates against CLDR via Localize. Reach for the
 `AshLocalize.Validations.Valid*` validations only when an existing `:string`
@@ -179,3 +181,5 @@ config.
 | Define a custom dimensioned unit type | `AshLocalize.UnitType` / `defunit/2` |
 | Generate a custom unit type | `mix ash_localize.gen.unit_type` |
 | Register `ash_localize` in a project | `mix igniter.install ash_localize` |
+| Sort by a locale's collation (AshPostgres) | `collate/2`, `AshLocalize.Expressions.Collate` |
+| Store a `Localize.Duration` (AshPostgres) | `AshLocalize.Types.Duration` |
