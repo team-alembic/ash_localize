@@ -54,6 +54,7 @@ defmodule AshLocalize.MixProject do
       {:ash_money, "~> 0.2.6", optional: true},
       {:ash_postgres, "~> 2.16", optional: true},
       {:localize_sql, "~> 2.0", optional: true},
+      {:localize_translate, "~> 0.4", optional: true},
       {:igniter, "~> 0.8", optional: true},
       {:ex_doc, "~> 0.34", only: [:dev], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
