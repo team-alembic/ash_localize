@@ -162,6 +162,7 @@ defmodule AshLocalize.MixProject do
         "documentation/custom_types.md",
         "documentation/custom_units.md",
         "documentation/postgres.md",
+        "documentation/translations.md",
         "CHANGELOG.md"
       ]
     ]

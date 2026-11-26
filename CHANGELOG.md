@@ -98,6 +98,14 @@ All notable changes to this project are documented here.
   `interval`, so a month stays a month. Defined when `localize_sql` and Postgrex
   are dependencies; durations that store the same interval are equal.
 
+- `AshLocalize.Translations` — a Spark extension for translated attributes, kept
+  in one `jsonb` map in `localize_translate`'s embedded shape. It adds a
+  validated `:translations` attribute and a `translated_<field>` expression
+  calculation that follows the locale's CLDR fallback chain, and collates by the
+  locale on AshPostgres. Locales can be chosen per tenant at runtime.
+  `AshLocalize.Changes.PutTranslation` and `RemoveTranslation` write one locale,
+  atomically on AshPostgres. Defined when `localize_translate` is a dependency.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,

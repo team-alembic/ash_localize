@@ -14,8 +14,9 @@ Implemented on the `feat/postgres` branch:
 
 - **More code types.** `Script` and `Message` — an ISO 15924 script code, and an MF2 message validated on cast. Data-layer-agnostic.
 - **Postgres, first part.** The `collate/2` custom expression for ICU collation, and a `Duration` type storing a `Localize.Duration` in an `interval`. Optional; needs `ash_postgres` + `localize_sql`. See `documentation/postgres.md`.
+- **Translations, `Embedded` store.** The `AshLocalize.Translations` extension, merged from `ash_localize_translate`. Optional; needs `localize_translate`. See `documentation/translations.md` and Translations below.
 
-Still to come: the rest of the Postgres integration, the Phoenix integration, the GraphQL / JSON:API registrations, and translations — sequenced last by choice. See Build phases.
+Still to come: the rest of the Postgres integration, the Phoenix integration, the GraphQL / JSON:API registrations, and the `SiblingResource` translation store. See Build phases.
 
 Two designs changed during implementation. **Units** became **per-category types** (`Speed`, `Mass`, `Length`, …) over a shared engine, rather than one generic `Unit` storing `{value, unit}`: the unit is type metadata, the column stores a plain number in the base unit, and the loaded value is a `%Localize.Unit{}` — keeping data-layer aggregates native. And the **package layout** collapsed from three packages to one with optional dependencies. The sections below reflect both.
 
@@ -188,6 +189,17 @@ Context propagation:
 
 ## Translations
 
+**Implemented** for the `Embedded` store as `AshLocalize.Translations`, merged from `ash_localize_translate` and built on `localize_translate`'s `Localize.Translate.Store.Embedded`. It differs from the sketch below where building it settled a question:
+
+- **One container per resource, not a `LocalizedString` per field.** Translations live in one `jsonb` map attribute, `%{"es" => %{"name" => "Foto"}}`, the shape `Store.Embedded` and `localize_translate`'s Ecto query builder already read. A map is also the only shape that holds locales a site adds after compilation.
+- **DSL.** `translates [:name, :description]`, `default_locale`, `locales` and `container`. `default_locale` and `locales` may be functions, for languages chosen per tenant at runtime. There is no `store` option yet; it arrives with `SiblingResource`.
+- **Reads.** A `translated_<field>` expression calculation, not `<field>_localized`. It loads, filters and sorts in the data layer, and collates by the locale on AshPostgres.
+- **Fallback.** The requested locale's CLDR parent chain (`Localize.Translate.locale_chain/2`), then the base attribute, as `Localize.Translate.translate/3` does in memory. There is no `:any`.
+- **Writes.** Whole-map writes through the validated attribute, and one-locale writes through `AshLocalize.Changes.PutTranslation` and `RemoveTranslation`, atomic on AshPostgres.
+- **Store contract.** `Localize.Translate.Store`, subject-and-field shaped, as agreed in `PLAN_UPDATE_RESPONSE.md`.
+
+The original sketch follows.
+
 Resource-level DSL extension, backend-agnostic.
 
 ```elixir
@@ -340,13 +352,14 @@ Phased by user-visible value. Translations are deliberately sequenced last.
 
 4. **Postgres optimisations.** Optional; needs `ash_postgres` + `localize_sql`. Done: the `collate/2` collation expression and the `interval` `Duration` type, with a `:postgres`-tagged test repo excluded by default and run in CI. Remaining: composite lowering, JSONB helpers, migration generator. Units stay plain base-unit columns.
 
+7. **Translations: `Embedded` store.** Done, as `AshLocalize.Translations`; see Translations. Remaining: multi-locale form handling, which waits on the Phoenix bridge.
+
 **Remaining**, in order:
 
 5. **Phoenix bridge** (three stages). `LocalePlug`, `<.ash_input>` dispatcher, and multi-locale form handling. Optional; needs `ash_phoenix` + `localize_web` + the `localize_*_inputs` family. See Phoenix and LiveView for the stage breakdown.
 6. **ash_graphql / ash_json_api registrations.** Guarded type registrations for projects using those extensions.
-7. **Translations: `Embedded` store.** `LocalizedString` type + Spark DSL extension + Embedded store + per-field localized calculations + form-friendly write handling. The minimum viable translation story.
 8. **Translations: `SiblingResource` store.** Spark transformer that generates the sister translations resource. Opt-in alternative for apps that need translation workflows, filter-by-translated-text in Ash expressions, or a cleaner migration path to `LocalizeTranslate`.
-9. **`LocalizeTranslate` adapter.** Lands once the upstream interface is stable.
+9. **`LocalizeTranslate` adapter.** Lands once the upstream interface is stable. The `Embedded` store is already built on `localize_translate`, so what remains is its `SiblingResource` store and the 1.0 callback changes requested in `PLAN_UPDATE_RESPONSE.md`.
 
 ## Open questions for upstream
 
