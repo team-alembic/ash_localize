@@ -20,5 +20,6 @@ defmodule AshLocalize.Test.Domain do
     resource AshLocalize.Test.UnlistedDefaultMedia
     resource AshLocalize.Test.PgMedia
     resource AshLocalize.Test.PgTypedItem
+    resource AshLocalize.Test.TranslatedForeignKey
   end
 end

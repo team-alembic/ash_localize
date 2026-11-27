@@ -1,7 +1,7 @@
 defmodule AshLocalize.Translations.ExtensionTest do
   use ExUnit.Case, async: true
 
-  alias AshLocalize.Test.{Category, Media, SiteMedia}
+  alias AshLocalize.Test.{Category, Media, SiteMedia, TranslatedForeignKey}
   alias AshLocalize.Translations.Info
   alias AshLocalize.Translations.Verifiers.VerifyTranslations
   alias AshLocalize.Types.Translations
@@ -137,39 +137,17 @@ defmodule AshLocalize.Translations.ExtensionTest do
   end
 
   describe "transformer order" do
-    # Translating a foreign key is not a real use, but it is the simplest attribute an
-    # Ash transformer adds: the extension must run after it to see it.
+    # `TranslatedForeignKey` translates `category_id`, which `belongs_to` adds: the
+    # extension must run after that transformer to see it. The resource is in
+    # test/support so it is compiled before protocols are consolidated.
     test "translates an attribute another Ash transformer adds" do
-      name = Module.concat(__MODULE__, "BelongsToProbe")
-
-      quote do
-        defmodule unquote(name) do
-          use Ash.Resource,
-            domain: AshLocalize.Test.Domain,
-            data_layer: Ash.DataLayer.Ets,
-            extensions: [AshLocalize.Translations]
-
-          translations do
-            translates [:name, :category_id]
-          end
-
-          attributes do
-            uuid_primary_key :id
-            attribute :name, :string, public?: true
-          end
-
-          relationships do
-            belongs_to :category, AshLocalize.Test.Category, public?: true
-          end
-        end
-      end
-      |> Code.compile_quoted()
-
-      assert name.__trans__(:fields) == [:name, :category_id]
-      assert Ash.Resource.Info.calculation(name, :translated_category_id)
+      assert TranslatedForeignKey.__trans__(:fields) == [:name, :category_id]
+      assert Ash.Resource.Info.calculation(TranslatedForeignKey, :translated_category_id)
 
       assert Keyword.has_key?(
-               Ash.Resource.Info.attribute(name, :translations).constraints[:fields],
+               Ash.Resource.Info.attribute(TranslatedForeignKey, :translations).constraints[
+                 :fields
+               ],
                :category_id
              )
     end
