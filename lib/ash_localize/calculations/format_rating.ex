@@ -94,7 +94,11 @@ defmodule AshLocalize.Calculations.FormatRating do
       end)
       |> Enum.join("\n")
 
-    ".input {$rating :number}\n.match $rating\n" <> cases
+    # `$out_of` is declared a number too: MF2's default bidi strategy isolates a
+    # placeholder of unknown direction, so an unannotated `{$out_of}` renders
+    # wrapped in U+2068/U+2069. As a number it takes the locale's direction and
+    # number format.
+    ".input {$rating :number}\n.input {$out_of :number}\n.match $rating\n" <> cases
   end
 
   defp render(:default_fraction, rating, out_of, locale) do

@@ -1,5 +1,9 @@
 import Config
 
+# Ash 3.38 refuses to compile a resource with a string length constraint until
+# this is set. `:codepoints` counts as SQL data layers do.
+config :ash, default_string_length_count: :codepoints
+
 # Application default locale. Required: AshLocalize.Context resolution falls back
 # to this when no more specific locale is available.
 config :ash_localize, default_locale: "en"
@@ -63,4 +67,25 @@ if System.get_env("ASH_LOCALIZE_NATIVE") in ~w(1 true) do
   config :ash, :custom_types,
     phone_number: AshLocalize.Types.PhoneNumber,
     postal_address: AshLocalize.Types.PostalAddress
+end
+
+# The Postgres tests: a repo for the `collate/2` expression, whose migrations
+# `mix ash_postgres.generate_migrations` writes under priv/test_repo. The host is
+# fixed at localhost because ash-ci's test step sets PGHOST to a name that does not
+# resolve on its runner; ash-ci's service trusts the `postgres` role.
+if config_env() == :test do
+  config :ash_localize,
+    ecto_repos: [AshLocalize.Test.Repo],
+    ash_domains: [AshLocalize.Test.Domain]
+
+  config :ash_localize, AshLocalize.Test.Repo,
+    hostname: "localhost",
+    username: System.get_env("PGUSER", "postgres"),
+    password: System.get_env("PGPASSWORD", "postgres"),
+    database: "ash_localize_test",
+    priv: "priv/test_repo",
+    pool: Ecto.Adapters.SQL.Sandbox,
+    log: false
+
+  config :ash, :custom_expressions, [AshLocalize.Expressions.Collate]
 end

@@ -80,6 +80,20 @@ All notable changes to this project are documented here.
   registers the short name with `--short-name`. Dimensioned quantities keep
   `mix ash_localize.gen.unit_type`.
 
+- `AshLocalize.Expressions.Collate` — a `collate/2` custom expression that sorts
+  and compares a string by the ICU collation of a locale on AshPostgres, as
+  `Localize.Ecto.Collation` resolves it: `collate(name, "sv")` puts "Ö" after
+  "Z". Defined when `ash_postgres` and `localize_sql` are dependencies. A locale
+  that is not valid, or another data layer, makes the read return an error rather
+  than sort by another collation.
+
+- `AshLocalize.Calculations.Collated` — sorts and compares a string attribute by the
+  ICU collation of a locale on AshPostgres, without registering `collate/2`.
+
+- `AshLocalize.Types.Duration` — a `Localize.Duration` stored in a PostgreSQL
+  `interval`, so a month stays a month. Defined when `localize_sql` and Postgrex
+  are dependencies; durations that store the same interval are equal.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,
@@ -128,7 +142,17 @@ All notable changes to this project are documented here.
   the `%Money{}` clause is wrapped in `Code.ensure_loaded?(Money)` and is
   absent when ex_money is not in the consumer's deps.
 
+- `localize_person_names` is required at `~> 1.2` when present. Earlier releases
+  read Localize's internal likely-subtags table, whose keys changed in localize
+  1.6.1, so a person name without a locale failed to format under any current
+  Localize.
+
 ### Fixed
+
+- `FormatRating`'s assembled template declares `$out_of` as a number, so it is
+  formatted for the locale and no longer wrapped in the bidi isolates
+  (U+2068/U+2069) that MF2's default bidi strategy adds to a placeholder of
+  unknown direction.
 
 - The "optional" dependencies were not actually optional: `Localize.Address.Address`,
   `Localize.PhoneNumber.Number`, and `Localize.PersonName` struct expansions in

@@ -9,9 +9,10 @@ that validate through Localize, calculations that render through it, and one pla
 that decides which locale is active for a given operation.
 
 > **Status: early development.** The types, formatting, error messages and locale
-> resolution described below are implemented and tested. The AshPostgres,
-> AshPhoenix, AshGraphql and AshJsonApi integrations, and the translated-content
-> DSL, are not yet built — see [`docs/PLAN.md`](docs/PLAN.md).
+> resolution described below are implemented and tested, as is the first part of the
+> AshPostgres integration: locale-aware sorting and an `interval` duration type. The
+> AshPhoenix, AshGraphql and AshJsonApi integrations, and the translated-content DSL,
+> are not yet built — see [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Validated codes
 
@@ -292,10 +293,10 @@ declares the upstream package, so declaring nothing costs nothing:
 | `localize_person_names` | `:person_name` |
 | `localize_phone_number` | `:phone_number` (libphonenumber) |
 | `localize_address` | `:postal_address` (libpostal) |
+| `ash_postgres` and `localize_sql` | `collate/2`, `AshLocalize.Calculations.Collated` and `AshLocalize.Types.Duration` — see [PostgreSQL](documentation/postgres.md) |
 
-Planned, and not yet built: `ash_postgres` + `localize_sql` for native composite
-types, ICU collation and migrations; `ash_phoenix` + `localize_web` for the locale
-plug and form helpers; `localize_translate` for translated content.
+Planned, and not yet built: `ash_phoenix` + `localize_web` for the locale plug and
+form helpers; `localize_translate` for translated content.
 
 ## License
 
