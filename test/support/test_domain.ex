@@ -6,5 +6,7 @@ defmodule AshLocalize.Test.Domain do
 
   resources do
     resource AshLocalize.Test.Profile
+    resource AshLocalize.Test.Word
+    resource AshLocalize.Test.EtsWord
   end
 end

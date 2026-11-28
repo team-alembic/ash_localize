@@ -11,8 +11,13 @@ jobs:
   ash-ci:
     uses: ash-project/ash/.github/workflows/ash-ci.yml@main
     with:
-      # No data layer of our own — the test suite runs on ETS.
-      postgres: false
+      # The suite runs on ETS. The tests tagged :postgres, for the collate/2
+      # expression, need a PostgreSQL server: ash-ci checks the test repo's
+      # migrations, creates and migrates it, and the test step includes them.
+      postgres: true
+      postgres-version: "17"
+      tenants: false
+      ex-unit-args: "--include postgres"
       sqlite: false
 
       # No Spark DSL extension yet; turn these on when the translations DSL lands.

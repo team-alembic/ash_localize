@@ -80,6 +80,16 @@ All notable changes to this project are documented here.
   registers the short name with `--short-name`. Dimensioned quantities keep
   `mix ash_localize.gen.unit_type`.
 
+- `AshLocalize.Expressions.Collate` — a `collate/2` custom expression that sorts
+  and compares a string by the ICU collation of a locale on AshPostgres, as
+  `Localize.Ecto.Collation` resolves it: `collate(name, "sv")` puts "Ö" after
+  "Z". Defined when `ash_postgres` and `localize_sql` are dependencies. A locale
+  that is not valid, or another data layer, makes the read return an error rather
+  than sort by another collation.
+
+- `AshLocalize.Calculations.Collated` — sorts and compares a string attribute by the
+  ICU collation of a locale on AshPostgres, without registering `collate/2`.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,
