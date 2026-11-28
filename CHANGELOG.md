@@ -135,6 +135,9 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- `ValidLocale`, `ValidTerritory` and `ValidCurrencyCode` run in atomic updates,
+  checking a literal value in Elixir; only a value the database computes is not atomic.
+
 - `FormatRating`'s assembled template declares `$out_of` as a number, so it is
   formatted for the locale and no longer wrapped in the bidi isolates
   (U+2068/U+2069) that MF2's default bidi strategy adds to a placeholder of
