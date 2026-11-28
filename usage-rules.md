@@ -106,6 +106,8 @@ not as a bare `:string`:
 | ISO 3166-2 subdivision | `:subdivision` | lower-cased string (`"caon"`) |
 | IANA timezone | `:timezone` | canonical IANA name (`"Australia/Sydney"`) |
 | ISO 4217 currency | `:currency_code` | upper-cased string (`"AUD"`) |
+| ISO 15924 script | `:script` | title-cased string (`"Latn"`) |
+| MF2 message | `:message` | the message as written, parsed on cast; `%{name}` refused |
 
 Each casts and validates against CLDR via Localize. Reach for the
 `AshLocalize.Validations.Valid*` validations only when an existing `:string`

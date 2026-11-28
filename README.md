@@ -26,6 +26,7 @@ attributes do
   attribute :state,            :subdivision, constraints: [territory: :US]
   attribute :timezone,         :timezone      # "Australia/Sydney"
   attribute :billing_currency, :currency_code # "AUD", "JPY"
+  attribute :writing_system,   :script        # "Latn", "Hant"
 end
 ```
 
@@ -45,6 +46,13 @@ validations do
   validate {AshLocalize.Validations.ValidCurrencyCode, attribute: :billing_currency}
 end
 ```
+
+A MessageFormat 2 message kept as data, such as a template an editor writes, gets
+the same treatment. `attribute :greeting, :message` parses the message when it is
+written, so one with a syntax error fails the action rather than the page that later
+formats it. A Gettext `%{name}` placeholder, which MF2 reads as plain text, is refused
+too, and `AshLocalize.Calculations.FormatMessage` formats the stored message in the
+reader's locale.
 
 ## Formatting
 
@@ -70,7 +78,7 @@ tags. `ash_localize` adds one implementation of its own, for `%Money{}`. Anythin
 Localize or its satellite packages can render, `format/1` renders.
 
 For API consumers that need a *field* rather than an Elixir call — AshGraphql,
-AshJsonApi, AshAdmin — there are fifteen `Format*` calculations:
+AshJsonApi, AshAdmin — there are sixteen `Format*` calculations:
 
 ```elixir
 calculations do

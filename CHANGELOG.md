@@ -80,6 +80,18 @@ All notable changes to this project are documented here.
   registers the short name with `--short-name`. Dimensioned quantities keep
   `mix ash_localize.gen.unit_type`.
 
+- `AshLocalize.Types.Script` (`:script`) — an ISO 15924 script code, validated
+  against CLDR and stored title-cased: `"latn"` becomes `"Latn"`.
+
+- `AshLocalize.Types.Message` (`:message`) — an MF2 message, stored as written
+  and parsed on cast, so a message with a syntax or data-model error fails the
+  action with `"is not a valid MF2 message: %{detail}"`. A Gettext `%{name}`
+  placeholder, which MF2 reads as text, is refused unless the `:legacy_placeholders`
+  constraint is `:warn` or `:allow`.
+
+- `AshLocalize.Calculations.FormatMessage` — formats a stored MF2 message in the
+  active locale, binding variables from record fields and a `bindings` argument.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,
