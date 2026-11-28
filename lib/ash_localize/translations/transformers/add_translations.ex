@@ -106,7 +106,7 @@ if Code.ensure_loaded?(Localize.Translate) do
     end
 
     # `translated_<field>`, of the base attribute's type, with an optional `:locale`
-    # argument. The name is built from a DSL atom at compile time, not from input.
+    # argument.
     defp add_calculation(dsl, resource, attribute, container) do
       opts = [
         resource: resource,
@@ -120,7 +120,7 @@ if Code.ensure_loaded?(Localize.Translate) do
              Builder.build_calculation_argument(:locale, :string, allow_nil?: true) do
         Builder.add_new_calculation(
           dsl,
-          :"translated_#{attribute.name}",
+          AshLocalize.Translations.Info.translated_calculation_name(attribute.name),
           attribute.type,
           {AshLocalize.Calculations.Translated, opts},
           arguments: [argument],

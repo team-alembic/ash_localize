@@ -61,7 +61,9 @@ if Code.ensure_loaded?(Localize.Translate) do
       else
         translates
         |> Enum.filter(&(&1 in fields))
-        |> Enum.flat_map(&[container, :"translated_#{&1}"])
+        |> Enum.flat_map(
+          &[container, AshLocalize.Translations.Info.translated_calculation_name(&1)]
+        )
         |> Enum.reject(&(&1 in fields))
       end
     end
