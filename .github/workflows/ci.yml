@@ -20,9 +20,10 @@ jobs:
       ex-unit-args: "--include postgres"
       sqlite: false
 
-      # No Spark DSL extension yet; turn these on when the translations DSL lands.
-      spark-formatter: false
-      spark-cheat-sheets: false
+      # The translations DSL: `mix spark.formatter` keeps .formatter.exs in step
+      # with it, and `mix spark.cheat_sheets` its reference page.
+      spark-formatter: true
+      spark-cheat-sheets: true
 
       # Documentation coverage, matching what ash_authentication runs. Thresholds
       # and the macro-module exclusions live in .doctor.exs.
