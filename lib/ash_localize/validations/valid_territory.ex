@@ -15,13 +15,19 @@ defmodule AshLocalize.Validations.ValidTerritory do
     * `:attribute` (required) — the atom name of the attribute to validate.
 
   A `nil` value passes; pair this with `allow_nil?: false` on the attribute if the
-  value is required. The validation runs against CLDR data and so cannot be applied
-  atomically.
+  value is required.
+
+  The validation checks against CLDR data in Elixir, which an atomic update allows
+  whenever the new value is known in Elixir: a literal value is checked before the
+  update runs, and an attribute the update leaves alone passes, as it was checked when
+  it was written. A new value the database computes, such as `expr(other_column)`,
+  cannot be checked, so that update is not atomic and needs `require_atomic? false`.
   """
 
   use Ash.Resource.Validation
 
   alias AshLocalize.Types.Territory
+  alias AshLocalize.Validations.CldrValue
 
   @impl true
   def init(opts) do
@@ -38,21 +44,21 @@ defmodule AshLocalize.Validations.ValidTerritory do
   def validate(changeset, opts, _context) do
     attribute = opts[:attribute]
 
-    case Ash.Changeset.get_attribute(changeset, attribute) do
-      nil ->
-        :ok
-
-      value ->
-        case Territory.cast_input(value, []) do
-          {:ok, _canonical} -> :ok
-          _error -> {:error, field: attribute, message: "is not a valid territory"}
-        end
-    end
+    changeset
+    |> Ash.Changeset.get_attribute(attribute)
+    |> CldrValue.value(&check(&1, attribute))
   end
 
   @impl true
-  def atomic(_changeset, _opts, _context) do
-    {:not_atomic,
-     "AshLocalize territory validation runs against CLDR data and cannot be applied atomically"}
+  def atomic(changeset, opts, _context) do
+    attribute = opts[:attribute]
+    CldrValue.atomic(changeset, attribute, "territory", &check(&1, attribute))
+  end
+
+  defp check(value, attribute) do
+    case Territory.cast_input(value, []) do
+      {:ok, _canonical} -> :ok
+      _error -> {:error, field: attribute, message: "is not a valid territory"}
+    end
   end
 end

@@ -128,7 +128,20 @@ All notable changes to this project are documented here.
   the `%Money{}` clause is wrapped in `Code.ensure_loaded?(Money)` and is
   absent when ex_money is not in the consumer's deps.
 
+- `localize_person_names` is required at `~> 1.2` when present. Earlier releases
+  read Localize's internal likely-subtags table, whose keys changed in localize
+  1.6.1, so a person name without a locale failed to format under any current
+  Localize.
+
 ### Fixed
+
+- `ValidLocale`, `ValidTerritory` and `ValidCurrencyCode` run in atomic updates,
+  checking a literal value in Elixir; only a value the database computes is not atomic.
+
+- `FormatRating`'s assembled template declares `$out_of` as a number, so it is
+  formatted for the locale and no longer wrapped in the bidi isolates
+  (U+2068/U+2069) that MF2's default bidi strategy adds to a placeholder of
+  unknown direction.
 
 - The "optional" dependencies were not actually optional: `Localize.Address.Address`,
   `Localize.PhoneNumber.Number`, and `Localize.PersonName` struct expansions in
