@@ -6,7 +6,7 @@ except the part that genuinely differs.
 
 | Kind | The value is | Storage | Macro | Examples |
 |---|---|---|---|---|
-| **Code** | a member of a controlled vocabulary | string | `AshLocalize.CodeType` | `:locale`, `:territory`, `:timezone`, `:currency_code`, `:subdivision` |
+| **Code** | a member of a controlled vocabulary | string | `AshLocalize.CodeType` | `:locale`, `:territory`, `:timezone`, `:currency_code`, `:subdivision`, `:script` |
 | **Quantity** | a dimensionless magnitude with meaning | number | `AshLocalize.QuantityType` | `:count`, `:ordinal`, `:percentage`, `:ratio`, `:score`, `:rating` |
 | **Unit** | a dimensioned magnitude | number, in a base unit | `AshLocalize.UnitType` | `:length`, `:mass`, `:speed`, and 13 more |
 

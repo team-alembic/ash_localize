@@ -24,6 +24,8 @@ defmodule AshLocalize.Test.Profile do
     attribute :locale, :locale, public?: true
     attribute :territory, :territory, public?: true
     attribute :currency_code, :currency_code, public?: true
+    attribute :script, :script, public?: true
+    attribute :greeting, :message, public?: true
 
     attribute :raw_locale, :string, public?: true
     attribute :raw_territory, :string, public?: true
@@ -58,6 +60,14 @@ defmodule AshLocalize.Test.Profile do
 
   calculations do
     calculate :formatted_price, :string, {AshLocalize.Calculations.FormatNumber, field: :price}
+
+    calculate :formatted_greeting,
+              :string,
+              {AshLocalize.Calculations.FormatMessage,
+               field: :greeting, bindings: [price: :price], bidi: :none} do
+      argument :locale, :string, allow_nil?: true
+      argument :bindings, :map, allow_nil?: true
+    end
 
     calculate :formatted_price_usd,
               :string,
