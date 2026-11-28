@@ -80,6 +80,27 @@ All notable changes to this project are documented here.
   registers the short name with `--short-name`. Dimensioned quantities keep
   `mix ash_localize.gen.unit_type`.
 
+- `AshLocalize.Expressions.Collate` — a `collate/2` custom expression that sorts
+  and compares a string by the ICU collation of a locale on AshPostgres, as
+  `Localize.Ecto.Collation` resolves it: `collate(name, "sv")` puts "Ö" after
+  "Z". Defined when `ash_postgres` and `localize_sql` are dependencies. A locale
+  that is not valid, or another data layer, makes the read return an error rather
+  than sort by another collation.
+
+- `AshLocalize.Calculations.Collated` — sorts and compares a string attribute by the
+  ICU collation of a locale on AshPostgres, without registering `collate/2`.
+
+- `AshLocalize.Translations` — a Spark extension for translated attributes, kept
+  in one `jsonb` map in `localize_translate`'s embedded shape. It adds a
+  validated `:translations` attribute and a `translated_<field>` expression
+  calculation that follows the locale's CLDR fallback chain, and collates by the
+  locale on AshPostgres. The calculation resolves its locale through
+  `AshLocalize.Context`, as the `Format*` calculations do. Locales can be chosen per
+  tenant at runtime, and a read without a tenant reads each row in its own tenant's
+  default locale. `AshLocalize.Changes.PutTranslation` and `RemoveTranslation` write
+  one locale, atomically on AshPostgres, and `RebaseTranslations` moves a record's
+  text onto a new default locale. Defined when `localize_translate` is a dependency.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,
@@ -128,7 +149,17 @@ All notable changes to this project are documented here.
   the `%Money{}` clause is wrapped in `Code.ensure_loaded?(Money)` and is
   absent when ex_money is not in the consumer's deps.
 
+- `localize_person_names` is required at `~> 1.2` when present. Earlier releases
+  read Localize's internal likely-subtags table, whose keys changed in localize
+  1.6.1, so a person name without a locale failed to format under any current
+  Localize.
+
 ### Fixed
+
+- `FormatRating`'s assembled template declares `$out_of` as a number, so it is
+  formatted for the locale and no longer wrapped in the bidi isolates
+  (U+2068/U+2069) that MF2's default bidi strategy adds to a placeholder of
+  unknown direction.
 
 - The "optional" dependencies were not actually optional: `Localize.Address.Address`,
   `Localize.PhoneNumber.Number`, and `Localize.PersonName` struct expansions in

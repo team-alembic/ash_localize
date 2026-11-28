@@ -43,15 +43,22 @@ defmodule AshLocalize.MixProject do
   defp elixirc_paths(_), do: ["lib"]
 
   defp aliases do
-    [test: ["localize.download_locales", "test"]]
+    [
+      test: ["localize.download_locales", "test"],
+      "spark.formatter": "spark.formatter --extensions AshLocalize.Translations",
+      "spark.cheat_sheets": "spark.cheat_sheets --extensions AshLocalize.Translations"
+    ]
   end
 
   defp deps do
     [
       {:ash, "~> 3.30"},
       {:localize, "~> 1.0"},
-      {:localize_person_names, "~> 1.0", optional: true},
+      {:localize_person_names, "~> 1.2", optional: true},
       {:ash_money, "~> 0.2.6", optional: true},
+      {:ash_postgres, "~> 2.16", optional: true},
+      {:localize_sql, "~> 2.0", optional: true},
+      {:localize_translate, "~> 0.4", optional: true},
       {:igniter, "~> 0.8", optional: true},
       {:ex_doc, "~> 0.34", only: [:dev], runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
@@ -158,6 +165,9 @@ defmodule AshLocalize.MixProject do
         "usage-rules.md",
         "documentation/custom_types.md",
         "documentation/custom_units.md",
+        "documentation/postgres.md",
+        "documentation/translations.md",
+        "documentation/dsls/DSL-AshLocalize.Translations.md",
         "CHANGELOG.md"
       ]
     ]

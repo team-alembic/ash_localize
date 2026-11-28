@@ -12,4 +12,24 @@ unless Code.ensure_loaded?(Localize.PhoneNumber) and Code.ensure_loaded?(Localiz
   """)
 end
 
-ExUnit.start()
+# Tests tagged :postgres need a PostgreSQL server. They run with
+# `mix test --include postgres`, as ash-ci does, and are skipped otherwise.
+ExUnit.start(exclude: [:postgres])
+
+postgres? =
+  Enum.any?(ExUnit.configuration()[:include] || [], fn
+    :postgres -> true
+    {:postgres, _value} -> true
+    _other -> false
+  end)
+
+if postgres? do
+  {:ok, _pid} = AshLocalize.Test.Repo.start_link()
+  Ecto.Adapters.SQL.Sandbox.mode(AshLocalize.Test.Repo, :manual)
+else
+  IO.puts(:stderr, """
+  \n\e[33mPostgres tests are not being run. Run `mix test --include postgres` with a \
+  PostgreSQL server, after `MIX_ENV=test mix ash_postgres.create` and \
+  `MIX_ENV=test mix ash_postgres.migrate`.\e[0m
+  """)
+end
