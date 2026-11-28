@@ -181,3 +181,4 @@ config.
 | Register `ash_localize` in a project | `mix igniter.install ash_localize` |
 | Sort by a locale's collation (AshPostgres) | `collate/2`, `AshLocalize.Expressions.Collate` |
 | Sort by a locale's collation without host config (AshPostgres) | `AshLocalize.Calculations.Collated` |
+| Store a `Localize.Duration` (AshPostgres) | `AshLocalize.Types.Duration` |

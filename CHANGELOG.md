@@ -90,6 +90,10 @@ All notable changes to this project are documented here.
 - `AshLocalize.Calculations.Collated` — sorts and compares a string attribute by the
   ICU collation of a locale on AshPostgres, without registering `collate/2`.
 
+- `AshLocalize.Types.Duration` — a `Localize.Duration` stored in a PostgreSQL
+  `interval`, so a month stays a month. Defined when `localize_sql` and Postgrex
+  are dependencies; durations that store the same interval are equal.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,

@@ -1,10 +1,14 @@
 # PostgreSQL
 
-Everything in `ash_localize` works on every data layer. Sorting by a locale needs
-PostgreSQL itself, and compiles in only when your application declares both
-`ash_postgres` and `localize_sql`: `collate/2`, an expression that sorts and compares
-text by the rules of a locale, and `AshLocalize.Calculations.Collated`, a calculation
-that does the same without configuration.
+Everything in `ash_localize` works on every data layer. Two things need PostgreSQL
+itself, and compile in only when your application declares both `ash_postgres` and
+`localize_sql`:
+
+- `collate/2`, an expression that sorts and compares text by the rules of a
+  locale, and `AshLocalize.Calculations.Collated`, a calculation that does the same
+  without configuration.
+- `AshLocalize.Types.Duration`, a `Localize.Duration` stored in an `interval`
+  column.
 
 ```elixir
 {:ash_postgres, "~> 2.16"},
@@ -90,6 +94,29 @@ locale that is not valid fails the read, as it does for `collate/2`.
 Ash does not tell a calculation which data layer runs it, so unlike `collate/2` it
 cannot refuse another one. Declare it only on an AshPostgres resource: a data layer
 that evaluates expressions in Elixir, such as ETS, reads its value as `nil`.
+
+## Durations
+
+A `Localize.Duration` is an amount of time in calendar units — one month and two
+days — such as the one `Localize.Duration.new/2` returns between two dates.
+`AshLocalize.Types.Duration` stores it in an `interval` column, which keeps a month a
+month rather than thirty days, and lets PostgreSQL add it to a date.
+
+```elixir
+attribute :stay, AshLocalize.Types.Duration
+```
+
+Ash's own `:duration` short name is Elixir's `Duration`, so this type has none and is
+referenced by module. `mix ash_postgres.generate_migrations` writes the column as
+`:interval`.
+
+An `interval` keeps three components — months, days and time — so units within each
+are interchangeable: ninety minutes is stored as one hour and thirty minutes. The two
+are equal to the type, so writing one over the other is not a change. Days are never
+folded into months, nor time into days, because PostgreSQL applies each separately
+when it adds an interval to a date.
+
+Format a loaded duration for the reader with `Localize.Duration.to_string/2`.
 
 ## Units
 
