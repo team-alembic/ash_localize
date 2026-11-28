@@ -90,6 +90,17 @@ All notable changes to this project are documented here.
 - `AshLocalize.Calculations.Collated` — sorts and compares a string attribute by the
   ICU collation of a locale on AshPostgres, without registering `collate/2`.
 
+- `AshLocalize.Translations` — a Spark extension for translated attributes, kept
+  in one `jsonb` map in `localize_translate`'s embedded shape. It adds a
+  validated `:translations` attribute and a `translated_<field>` expression
+  calculation that follows the locale's CLDR fallback chain, and collates by the
+  locale on AshPostgres. The calculation resolves its locale through
+  `AshLocalize.Context`, as the `Format*` calculations do. Locales can be chosen per
+  tenant at runtime, and a read without a tenant reads each row in its own tenant's
+  default locale. `AshLocalize.Changes.PutTranslation` and `RemoveTranslation` write
+  one locale, atomically on AshPostgres, and `RebaseTranslations` moves a record's
+  text onto a new default locale. Defined when `localize_translate` is a dependency.
+
 ### Changed
 
 - The eleven built-in code and quantity types are rewritten onto the new macros,

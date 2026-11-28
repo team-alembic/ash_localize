@@ -9,10 +9,10 @@ that validate through Localize, calculations that render through it, and one pla
 that decides which locale is active for a given operation.
 
 > **Status: early development.** The types, formatting, error messages and locale
-> resolution described below are implemented and tested, as is the first part of the
-> AshPostgres integration: locale-aware sorting. The AshPhoenix, AshGraphql and
-> AshJsonApi integrations, and the translated-content DSL, are not yet built — see
-> [`docs/PLAN.md`](docs/PLAN.md).
+> resolution described below are implemented and tested, as are translated content
+> with embedded storage and the first part of the AshPostgres integration:
+> locale-aware sorting. The AshPhoenix, AshGraphql and AshJsonApi integrations are
+> not yet built — see [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Validated codes
 
@@ -193,6 +193,31 @@ and render country-correct multi-line labels.
 
 Each needs its optional dependency — see [Optional integrations](#optional-integrations).
 
+## Translated content
+
+A product name in five languages is a modelling problem, not a formatting one. Five
+`name_*` columns fix the languages at compile time, and a translations table costs a
+join on every read.
+
+```elixir
+use Ash.Resource, extensions: [AshLocalize.Translations]
+
+translations do
+  translates [:name, :description]
+  default_locale :en
+end
+```
+
+The base attributes hold the default language; every other language lives in one
+validated `translations` map, each value held to its attribute's type and
+constraints. A `translated_name` calculation reads the requested locale, follows its
+CLDR parents (`fr-CA` to `fr`) and falls back to the base attribute. It is an
+expression, so it filters and sorts in SQL on AshPostgres, in that locale's
+collation. Locales can be functions of the tenant, for a site that chooses its own
+languages.
+
+Needs `localize_translate` — see [Translations](documentation/translations.md).
+
 ## Which locale is active
 
 Everything above needs to know the locale. Localize keeps it in the process
@@ -294,9 +319,10 @@ declares the upstream package, so declaring nothing costs nothing:
 | `localize_phone_number` | `:phone_number` (libphonenumber) |
 | `localize_address` | `:postal_address` (libpostal) |
 | `ash_postgres` and `localize_sql` | `collate/2` and `AshLocalize.Calculations.Collated` — see [PostgreSQL](documentation/postgres.md) |
+| `localize_translate` | `AshLocalize.Translations` — see [Translations](documentation/translations.md) |
 
 Planned, and not yet built: `ash_phoenix` + `localize_web` for the locale plug and
-form helpers; `localize_translate` for translated content.
+form helpers.
 
 ## License
 

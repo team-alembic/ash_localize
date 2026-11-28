@@ -56,9 +56,12 @@ config :ex_money, auto_start_exchange_rate_service: false
 # `:otp_app` anchors the cache at `Application.app_dir(:ash_localize, ...)`,
 # which re-resolves per environment, so `mix test` and mix tasks agree. Populate
 # it with `mix localize.download_locales` — wired into the `test` alias.
+#
+# `fr-CA` is there for the translations tests, which store a regional locale apart
+# from its language.
 config :localize,
   otp_app: :ash_localize,
-  supported_locales: [:en, :de, :fr, :es, :ja, :ru, :ar, :"zh-Hant"]
+  supported_locales: [:en, :de, :fr, :"fr-CA", :es, :ja, :ru, :ar, :"zh-Hant"]
 
 # libphonenumber / libpostal are opt-in — see native_deps/0 in mix.exs. Registering
 # a short name whose module does not exist makes every resource using it fail to
