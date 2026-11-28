@@ -50,7 +50,7 @@ defmodule AshLocalize.MixProject do
     [
       {:ash, "~> 3.30"},
       {:localize, "~> 1.0"},
-      {:localize_person_names, "~> 1.0", optional: true},
+      {:localize_person_names, "~> 1.2", optional: true},
       {:ash_money, "~> 0.2.6", optional: true},
       {:igniter, "~> 0.8", optional: true},
       {:ex_doc, "~> 0.34", only: [:dev], runtime: false},
