@@ -1,5 +1,9 @@
 import Config
 
+# Ash 3.38 refuses to compile a resource with a string length constraint until
+# this is set. `:codepoints` counts as SQL data layers do.
+config :ash, default_string_length_count: :codepoints
+
 # Application default locale. Required: AshLocalize.Context resolution falls back
 # to this when no more specific locale is available.
 config :ash_localize, default_locale: "en"
