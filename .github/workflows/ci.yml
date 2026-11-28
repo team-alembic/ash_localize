@@ -58,7 +58,9 @@ jobs:
   # libpostal is not packaged anywhere and has to be built, so it is cached.
   native:
     name: mix test (native satellites)
-    runs-on: ubuntu-latest
+    # libpostal v1.1 calls functions it never declares, which GCC 14 and later
+    # refuse (ubuntu-26.04, now ubuntu-latest); 24.04's GCC 13 only warns.
+    runs-on: ubuntu-24.04
     env:
       ASH_LOCALIZE_NATIVE: "1"
       LIBPOSTAL_PREFIX: /home/runner/.libpostal
@@ -85,7 +87,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.LIBPOSTAL_PREFIX }}
-          key: libpostal-v1.1-${{ runner.os }}
+          # The image is in the key: a build is only reused with the toolchain that made it.
+          key: libpostal-v1.1-ubuntu-24.04
 
       # --disable-data-download skips libpostal's ~2GB model download. The NIF
       # only needs it when Localize.Address.Nif loads, which happens on the first
